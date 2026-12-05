@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizAI - History</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>QuizAI</h1>
+
+        <nav>
+            <a href="./dashboard.html">Dashboard</a>
+            <a href="./history.html">History</a>
+            <a href="./index.html">Log Out</a>
+        </nav>
+    </header>
+
+    <main class="dashboard">
+
+        <h2>Quiz History</h2>
+
+        <p>Review your previous quizzes and track your progress.</p>
+
+        <div class="stats-container">
+
+            <div class="card stat-card">
+                <h3>Quizzes Completed</h3>
+                <h1 id="completed">0</h1>
+            </div>
+
+            <div class="card stat-card">
+                <h3>Average Score</h3>
+                <h1 id="average">0%</h1>
+            </div>
+
+            <div class="card stat-card">
+                <h3>Best Score</h3>
+                <h1 id="best">0%</h1>
+            </div>
+
+        </div>
+
+        <div class="card">
+
+            <h2>Previous Quizzes</h2>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Topic</th>
+                            <th>Difficulty</th>
+                            <th>Score</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="history-table">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <div class="page-buttons">
+
+            <a href="./dashboard.html" class="primary-button">
+                Back to Dashboard
+            </a>
+
+            <button class="danger-button"
+                    type="button"
+                    onclick="clearHistory()">
+                Clear History
+            </button>
+
+        </div>
+
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

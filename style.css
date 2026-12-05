@@ -1,0 +1,596 @@
+
+/* =========================
+   General Page Styling
+   ========================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #eef2f7;
+    color: #1e293b;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+}
+
+/* Headings and paragraphs */
+
+h1 {
+    color: #2563eb;
+}
+
+h2 {
+    margin-bottom: 20px;
+}
+
+p {
+    color: #64748b;
+    line-height: 1.5;
+}
+
+
+/* =========================
+   Navigation Header
+   ========================= */
+
+header {
+    background-color: white;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e2e8f0;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+header h1 {
+    margin: 0;
+}
+
+nav {
+    display: flex;
+    gap: 25px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+/* Links */
+
+a {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+
+/* =========================
+   Homepage
+   ========================= */
+
+.welcome-page {
+    text-align: center;
+    max-width: 800px;
+    margin: 120px auto;
+    padding: 20px;
+}
+
+.welcome-page h1 {
+    font-size: 48px;
+    margin-bottom: 20px;
+}
+
+.welcome-page p {
+    font-size: 18px;
+}
+
+.welcome-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 35px;
+}
+
+/* Primary button */
+
+.primary-button {
+    display: inline-block;
+    background-color: #2563eb;
+    color: white;
+    padding: 14px 35px;
+    border: 2px solid #2563eb;
+    border-radius: 6px;
+    text-align: center;
+    transition: background-color 0.2s;
+}
+
+.primary-button:hover {
+    background-color: #1d4ed8;
+    text-decoration: none;
+}
+
+/* Secondary button */
+
+.secondary-button {
+    display: inline-block;
+    border: 2px solid #2563eb;
+    color: #2563eb;
+    padding: 14px 35px;
+    border-radius: 6px;
+    text-align: center;
+    transition: background-color 0.2s;
+}
+
+.secondary-button:hover {
+    background-color: #dbeafe;
+    text-decoration: none;
+}
+
+
+/* =========================
+   Sign In and Sign Up
+   ========================= */
+
+.auth-page {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.auth-container {
+    background-color: white;
+    width: 100%;
+    max-width: 400px;
+    padding: 35px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    text-align: center;
+}
+
+.auth-container h1 {
+    margin-top: 0;
+    font-size: 32px;
+}
+
+
+/* =========================
+   Forms and Buttons
+   ========================= */
+
+label {
+    display: block;
+    text-align: left;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+/* Text fields and dropdowns only */
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 16px;
+    background-color: white;
+    color: #1e293b;
+    margin-bottom: 18px;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+select:focus {
+    outline: 2px solid #93c5fd;
+    border-color: #2563eb;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+button:hover {
+    background-color: #1d4ed8;
+}
+
+button:disabled {
+    background-color: #94a3b8;
+    cursor: not-allowed;
+}
+
+
+/* =========================
+   Main Dashboard
+   ========================= */
+
+.dashboard {
+    width: 100%;
+    max-width: 850px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.card {
+    background-color: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    counter-reset: answer;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.card h2,
+.card h3 {
+    margin-top: 0;
+}
+
+
+/* =========================
+   Quiz Answer Choices
+   ========================= */
+
+.answer-option {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    margin-bottom: 8px;
+    font-size: 16px;
+    font-weight: normal;
+    cursor: pointer;
+    border: none;
+    background-color: transparent;
+}
+
+/* Automatically number each answer */
+
+.answer-option::before {
+    counter-increment: answer;
+    content: counter(answer) ".";
+    min-width: 20px;
+    flex-shrink: 0;
+    color: #1e293b;
+}
+
+/* Radio button circles */
+
+.answer-option input[type="radio"] {
+    appearance: auto;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    flex-shrink: 0;
+    accent-color: #2563eb;
+    cursor: pointer;
+    box-shadow: none;
+}
+
+/* Answer text */
+
+.answer-option span {
+    line-height: 1.5;
+    min-width: 0;
+}
+
+/* Remove unwanted outlines when clicking */
+
+.answer-option input[type="radio"]:focus {
+    outline: none;
+}
+
+/* Keep keyboard navigation accessible */
+
+.answer-option input[type="radio"]:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 3px;
+}
+
+/* Only highlight the radio circle */
+
+.answer-option:hover,
+.answer-option:has(input:checked) {
+    background-color: transparent;
+    border: none;
+}
+
+
+/* =========================
+   Quiz Results Page
+   ========================= */
+
+.score-card {
+    text-align: center;
+}
+
+.score {
+    font-size: 60px;
+    color: #2563eb;
+    margin: 20px 0;
+}
+
+/* Correct and incorrect answers */
+
+.correct {
+    color: #15803d;
+    font-weight: bold;
+}
+
+.incorrect {
+    color: #dc2626;
+    font-weight: bold;
+}
+
+/* Performance feedback */
+
+#feedback {
+    font-weight: bold;
+    color: #1e293b;
+    margin-top: 15px;
+}
+
+/* Answer explanations */
+
+.explanation {
+    background-color: #eff6ff;
+    border-left: 4px solid #2563eb;
+    padding: 15px;
+    border-radius: 6px;
+    line-height: 1.6;
+    color: #334155;
+}
+
+
+/* =========================
+   Page Navigation Buttons
+   ========================= */
+
+.page-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 25px;
+    margin-bottom: 25px;
+}
+
+/* Clear History Button */
+
+.danger-button {
+    width: auto;
+    background-color: #dc2626;
+    color: white;
+    padding: 16px 25px;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.danger-button:hover {
+    background-color: #b91c1c;
+}
+
+
+/* =========================
+   Quiz History Statistics
+   ========================= */
+
+.stats-container {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.stat-card {
+    text-align: center;
+}
+
+.stat-card h1 {
+    font-size: 36px;
+    margin-bottom: 0;
+}
+
+
+/* =========================
+   Quiz History Table
+   ========================= */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 450px;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+    background-color: #eef2f7;
+    color: #1e293b;
+}
+
+tr:hover {
+    background-color: #f8fafc;
+}
+
+
+/* =========================
+   Tablet Responsiveness
+   ========================= */
+
+@media (max-width: 768px) {
+
+    header {
+        padding: 15px 20px;
+    }
+
+    nav {
+        gap: 15px;
+    }
+
+    .dashboard {
+        margin: 25px auto;
+        padding: 0 15px;
+    }
+
+    .card {
+        padding: 20px;
+    }
+
+    .stats-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .welcome-page {
+        margin: 80px auto;
+    }
+
+}
+
+
+/* =========================
+   Phone Responsiveness
+   ========================= */
+
+@media (max-width: 600px) {
+
+    /* Navigation */
+
+    header {
+        flex-direction: column;
+        align-items: center;
+        padding: 15px 20px;
+        gap: 15px;
+    }
+
+    header h1 {
+        font-size: 24px;
+    }
+
+    nav {
+        justify-content: center;
+        gap: 15px;
+        font-size: 14px;
+    }
+
+    /* Homepage */
+
+    .welcome-page {
+        margin: 50px auto;
+        padding: 20px;
+    }
+
+    .welcome-page h1 {
+        font-size: 32px;
+    }
+
+    .welcome-page p {
+        font-size: 16px;
+    }
+
+    /* Authentication pages */
+
+    .auth-container {
+        padding: 25px;
+    }
+
+    /* Dashboard */
+
+    .dashboard {
+        margin: 20px auto;
+        padding: 0 15px;
+    }
+
+    .card {
+        padding: 18px;
+    }
+
+    /* History statistics */
+
+    .stats-container {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    /* Score display */
+
+    .score {
+        font-size: 45px;
+    }
+
+    /* Navigation buttons */
+
+    .page-buttons,
+    .welcome-buttons {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .primary-button,
+    .secondary-button,
+    .danger-button {
+        width: 100%;
+        text-align: center;
+    }
+
+    /* Quiz answers */
+
+    .answer-option {
+        font-size: 16px;
+        padding: 12px 0;
+        gap: 10px;
+    }
+
+    /* Answer explanations */
+
+    .explanation {
+        font-size: 14px;
+        padding: 12px;
+    }
+
+    /* History table */
+
+    th, td {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+}
