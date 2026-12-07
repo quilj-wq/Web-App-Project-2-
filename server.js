@@ -221,6 +221,7 @@ app.post("/api/signup", async (req, res) => {
             email.trim().toLowerCase();
 
         // Validate username
+
         if (
             cleanUsername.length < 3 ||
             cleanUsername.length > 50
@@ -233,6 +234,7 @@ app.post("/api/signup", async (req, res) => {
         }
 
         // Validate email
+
         if (
             cleanEmail.length > 255 ||
             !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)
@@ -245,6 +247,7 @@ app.post("/api/signup", async (req, res) => {
         }
 
         // Validate password
+
         if (
             password.length < 8 ||
             Buffer.byteLength(password, "utf8") > 72
@@ -257,12 +260,14 @@ app.post("/api/signup", async (req, res) => {
         }
 
         // Hash password
+
         const hashedPassword = await bcrypt.hash(
             password,
             12
         );
 
         // Save user to Supabase
+
         await pool.query(
 
             `INSERT INTO users
@@ -334,6 +339,7 @@ app.post("/api/signin", async (req, res) => {
         }
 
         // Find user
+
         const result = await pool.query(
 
             "SELECT * FROM users WHERE username = $1",
@@ -353,6 +359,7 @@ app.post("/api/signin", async (req, res) => {
         const user = result.rows[0];
 
         // Compare hashed password
+
         const passwordMatches = await bcrypt.compare(
 
             password,
@@ -370,6 +377,7 @@ app.post("/api/signin", async (req, res) => {
         }
 
         // Create login session
+
         req.session.regenerate(error => {
 
             if (error) {
@@ -511,59 +519,117 @@ async function generateQuestions(topic, difficulty, count) {
 
     `;
 
-    const response = await ai.models.generateContent({
+    // Maximum number of generation attempts
 
-        model: "gemini-3.5-flash-lite",
+    const maxAttempts = 3;
 
-        contents: prompt,
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
 
-        config: {
-            responseMimeType: "application/json"
+        try {
+
+            console.log(
+                `Gemini generation attempt ${attempt}/${maxAttempts}`
+            );
+
+            const response = await ai.models.generateContent({
+
+                model: "gemini-3.5-flash-lite",
+
+                contents: prompt,
+
+                config: {
+                    responseMimeType: "application/json"
+                }
+
+            });
+
+            // Parse Gemini response
+
+            const questions = JSON.parse(response.text);
+
+            // Validate response
+
+            if (
+                !Array.isArray(questions) ||
+                questions.length !== count
+            ) {
+
+                throw new Error("Invalid quiz response.");
+
+            }
+
+            // Validate each question
+
+            for (const question of questions) {
+
+                if (
+                    !question ||
+                    typeof question.question !== "string" ||
+                    !question.question.trim() ||
+                    !Array.isArray(question.options) ||
+                    question.options.length !== 4 ||
+                    !question.options.every(option =>
+                        typeof option === "string" &&
+                        option.trim() !== ""
+                    ) ||
+                    new Set(question.options).size !== 4 ||
+                    !question.options.includes(question.answer) ||
+                    typeof question.explanation !== "string" ||
+                    !question.explanation.trim()
+                ) {
+
+                    throw new Error("Invalid question format.");
+
+                }
+
+            }
+
+            console.log("Gemini generated valid questions!");
+
+            return questions;
+
+        } catch (error) {
+
+            const status = Number(error.status);
+
+            console.error(
+                `Gemini attempt ${attempt} failed:`,
+                error.status || error.name
+            );
+
+            // Check whether the error can be retried
+
+            const retryable =
+                [500, 502, 503, 504].includes(status) ||
+                error instanceof SyntaxError ||
+                error.message === "Invalid quiz response." ||
+                error.message === "Invalid question format.";
+
+            // Stop after the final attempt
+
+            if (!retryable || attempt === maxAttempts) {
+
+                throw error;
+
+            }
+
+            // Increase delay between attempts
+
+            const delay =
+                2000 * Math.pow(2, attempt - 1) +
+                Math.floor(Math.random() * 500);
+
+            console.log(
+                `Retrying Gemini in ${delay}ms...`
+            );
+
+            await new Promise(resolve =>
+                setTimeout(resolve, delay)
+            );
+
         }
 
-    });
-
-    // Parse Gemini response
-    const questions = JSON.parse(response.text);
-
-    // Validate response
-    if (
-        !Array.isArray(questions) ||
-        questions.length !== count
-    ) {
-
-        throw new Error("Invalid quiz response.");
-
     }
-
-    // Validate each question
-    for (const question of questions) {
-
-        if (
-            !question ||
-            typeof question.question !== "string" ||
-            !question.question.trim() ||
-            !Array.isArray(question.options) ||
-            question.options.length !== 4 ||
-            !question.options.every(option =>
-
-                typeof option === "string" &&
-                option.trim() !== ""
-
-            ) ||
-            new Set(question.options).size !== 4 ||
-            !question.options.includes(question.answer) ||
-            typeof question.explanation !== "string" ||
-            !question.explanation.trim()
-        ) {
-
-            throw new Error("Invalid question format.");
-
-        }
-
-    }
-
-    return questions;
 
 }
 
@@ -587,6 +653,7 @@ app.post(
             const questionCount = Number(count);
 
             // Validate topic
+
             if (
                 typeof topic !== "string" ||
                 !topic.trim() ||
@@ -600,6 +667,7 @@ app.post(
             }
 
             // Validate difficulty
+
             if (
                 !["Easy", "Medium", "Hard"]
                     .includes(difficulty)
@@ -612,6 +680,7 @@ app.post(
             }
 
             // Validate question count
+
             if (
                 !Number.isInteger(questionCount) ||
                 questionCount < 1 ||
@@ -654,6 +723,28 @@ app.post(
                 "Gemini error:",
                 error.status || error.name
             );
+
+            // Gemini temporarily unavailable
+
+            if ([500, 502, 503, 504].includes(Number(error.status))) {
+
+                return res.status(503).json({
+                    error: "Gemini is currently busy. Please try again shortly."
+                });
+
+            }
+
+            // Gemini usage limit
+
+            if (Number(error.status) === 429) {
+
+                return res.status(429).json({
+                    error: "AI usage limit reached. Please try again later."
+                });
+
+            }
+
+            // General generation error
 
             res.status(500).json({
                 error: "Failed to generate quiz. Please try again."
@@ -705,6 +796,7 @@ async function startServer() {
     try {
 
         // Test database connection
+
         await pool.query(
             "SELECT 1 FROM users LIMIT 1"
         );
@@ -714,6 +806,7 @@ async function startServer() {
         );
 
         // Start Express server
+
         const server = app.listen(
             PORT,
             "0.0.0.0"
