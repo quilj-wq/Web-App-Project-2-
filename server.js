@@ -10,13 +10,13 @@ const PORT = process.env.PORT || 3001;
 
 app.use(express.json());
 
-// Check API key
+// Check Gemini API key
 if (!process.env.GEMINI_API_KEY) {
     console.error("Gemini API key is missing.");
     process.exit(1);
 }
 
-// Connect Gemini
+// Connect to Gemini
 const ai = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY
 });
@@ -34,17 +34,19 @@ const frontendFiles = [
     "script.js"
 ];
 
+// Homepage
 app.get("/", (req, res) => {
     res.sendFile(path.join(__dirname, "index.html"));
 });
 
+// Serve website pages
 frontendFiles.forEach(file => {
     app.get("/" + file, (req, res) => {
         res.sendFile(path.join(__dirname, file));
     });
 });
 
-// Generate quiz questions
+// Generate AI quiz questions
 async function generateQuestions(topic, difficulty, count) {
 
     const prompt = `
@@ -54,16 +56,23 @@ async function generateQuestions(topic, difficulty, count) {
         Difficulty: ${difficulty}
         Number of questions: ${count}
 
-        Each question must contain four different answer
-        choices, one correct answer, and an explanation.
+        Each question must contain:
+        - One question
+        - Four different answer choices
+        - One correct answer
+        - An explanation of the correct answer
 
         Return a JSON array in this exact format:
 
         [
             {
                 "question": "Question text",
-                "options": ["Option 1", "Option 2",
-                            "Option 3", "Option 4"],
+                "options": [
+                    "Option 1",
+                    "Option 2",
+                    "Option 3",
+                    "Option 4"
+                ],
                 "answer": "Option 2",
                 "explanation": "Answer explanation"
             }
@@ -75,26 +84,24 @@ async function generateQuestions(topic, difficulty, count) {
     `;
 
     const response = await ai.models.generateContent({
-
         model: "gemini-3.5-flash-lite",
-
         contents: prompt,
-
         config: {
             responseMimeType: "application/json"
         }
-
     });
 
-    // Parse Gemini's response
+    // Convert Gemini response into JavaScript data
     const questions = JSON.parse(response.text);
 
-    // Validate generated questions
+    // Validate quiz response
     if (!Array.isArray(questions) ||
         questions.length !== count) {
+
         throw new Error("Invalid quiz response");
     }
 
+    // Validate individual questions
     for (const question of questions) {
 
         if (!question ||
@@ -118,7 +125,7 @@ async function generateQuestions(topic, difficulty, count) {
     return questions;
 }
 
-// Generate quiz API endpoint
+// API endpoint for quiz generation
 app.post("/api/generate-quiz", async (req, res) => {
 
     try {
@@ -127,7 +134,7 @@ app.post("/api/generate-quiz", async (req, res) => {
 
         const questionCount = Number(count);
 
-        // Validate topic
+        // Validate quiz topic
         if (typeof topic !== "string" ||
             !topic.trim() ||
             topic.length > 200) {
@@ -145,7 +152,7 @@ app.post("/api/generate-quiz", async (req, res) => {
             });
         }
 
-        // Validate number of questions
+        // Validate question count
         if (!Number.isInteger(questionCount) ||
             questionCount < 1 ||
             questionCount > 20) {
@@ -185,49 +192,35 @@ app.post("/api/generate-quiz", async (req, res) => {
     }
 });
 
-// Temporary Gemini test
-app.get("/test-gemini", async (req, res) => {
-
-    try {
-
-        const questions = await generateQuestions(
-            "Science",
-            "Easy",
-            3
-        );
-
-        res.json(questions);
-
-    } catch (error) {
-
-        console.error(
-            "Gemini test failed:",
-            error.status || error.name
-        );
-
-        res.status(500).json({
-            error: "Failed to generate quiz."
-        });
-
-    }
+// Server health check
+app.get("/health", (req, res) => {
+    res.json({
+        status: "OK",
+        message: "QuizAI backend is running."
+    });
 });
 
-// Start server
-const server = app.listen(PORT, "127.0.0.1");
+// Start server for localhost and Render
+const server = app.listen(PORT, "0.0.0.0");
 
 server.on("listening", () => {
-    console.log(
-        `QuizAI running at http://localhost:${PORT}`
-    );
+
+    console.log(`QuizAI server running on port ${PORT}`);
+
 });
 
 server.on("error", error => {
 
     if (error.code === "EADDRINUSE") {
+
         console.error(`Port ${PORT} is already in use.`);
+
     } else {
+
         console.error("Server error:", error.code);
+
     }
 
     process.exit(1);
+
 });
