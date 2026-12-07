@@ -34,6 +34,13 @@ async function generateQuiz() {
             })
         });
 
+        // Check login session
+        if (response.status === 401) {
+            clearUserData();
+            window.location.replace("signin.html");
+            return;
+        }
+
         const data = await response.json();
 
         if (!response.ok) {
@@ -360,21 +367,174 @@ function clearHistory() {
 }
 
 // =========================
+// Clear User Data
+// =========================
+
+function clearUserData() {
+
+    localStorage.removeItem("questions");
+    localStorage.removeItem("quizResult");
+    localStorage.removeItem("quizHistory");
+    localStorage.removeItem("topic");
+    localStorage.removeItem("difficulty");
+    localStorage.removeItem("quizUserId");
+
+}
+
+// =========================
+// Logout Functionality
+// =========================
+
+async function logout() {
+
+    try {
+
+        const response = await fetch("/api/logout", {
+            method: "POST"
+        });
+
+        if (!response.ok) {
+            throw new Error("Logout failed. Please try again.");
+        }
+
+        // Remove previous user's quiz data
+        clearUserData();
+
+        // Return to signin page
+        window.location.replace("signin.html");
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+}
+
+// =========================
+// Check Login Session
+// =========================
+
+async function checkLogin() {
+
+    try {
+
+        const response = await fetch("/api/user", {
+            cache: "no-store"
+        });
+
+        if (response.status === 401) {
+
+            clearUserData();
+            window.location.replace("signin.html");
+            return false;
+
+        }
+
+        if (!response.ok) {
+            throw new Error("Unable to verify login.");
+        }
+
+        const user = await response.json();
+
+        const previousUser = localStorage.getItem("quizUserId");
+        const currentUser = String(user.id);
+
+        // Prevent another account from seeing old quiz data
+        if (previousUser !== currentUser) {
+            clearUserData();
+        }
+
+        localStorage.setItem("quizUserId", currentUser);
+
+        return true;
+
+    } catch (error) {
+
+        alert(error.message);
+        window.location.replace("signin.html");
+        return false;
+
+    }
+}
+
+// =========================
 // Automatically Load Pages
 // =========================
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", async function () {
 
+    const currentPage = window.location.pathname.split("/").pop();
+
+    const protectedPages = [
+        "dashboard.html",
+        "quiz.html",
+        "results.html",
+        "history.html"
+    ];
+
+    // Verify authentication on protected pages
+    if (protectedPages.includes(currentPage)) {
+
+        const loggedIn = await checkLogin();
+
+        if (!loggedIn) {
+            return;
+        }
+
+    }
+
+    // Connect existing Log Out links
+    document.querySelectorAll("nav a").forEach(link => {
+
+        const linkText = link.textContent.trim().toLowerCase();
+
+        if (linkText === "log out" || linkText === "logout") {
+
+            link.addEventListener("click", function(event) {
+
+                event.preventDefault();
+                logout();
+
+            });
+
+        }
+
+    });
+
+    // Load generated questions
     if (document.getElementById("quiz-questions")) {
         displayQuiz();
     }
 
+    // Load quiz results
     if (document.getElementById("answer-review")) {
         displayResults();
     }
 
+    // Load quiz history
     if (document.getElementById("history-table")) {
         displayHistory();
+    }
+
+});
+
+// =========================
+// Recheck Session After Back Button
+// =========================
+
+window.addEventListener("pageshow", function(event) {
+
+    const currentPage = window.location.pathname.split("/").pop();
+
+    const protectedPages = [
+        "dashboard.html",
+        "quiz.html",
+        "results.html",
+        "history.html"
+    ];
+
+    if (event.persisted && protectedPages.includes(currentPage)) {
+        window.location.reload();
     }
 
 });

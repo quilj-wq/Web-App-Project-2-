@@ -6,40 +6,97 @@
     <title>QuizAI - Sign Up</title>
     <link rel="stylesheet" href="style.css">
 </head>
+<body>
 
-<body class="auth-page">
-
-    <div class="auth-container">
-
+    <header>
         <h1>QuizAI</h1>
-        <h2>Sign Up</h2>
-        <p>Create an account to get started.</p>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="signin.html">Sign In</a>
+        </nav>
+    </header>
 
-        <form action="./signin.html" method="GET">
+    <main>
+        <div class="card">
 
-            <label for="username">Username</label>
-            <input type="text" id="username"
-                   placeholder="Enter username" required>
+            <h2>Create an Account</h2>
 
-            <label for="email">Email</label>
-            <input type="email" id="email"
-                   placeholder="Enter email" required>
+            <form id="signup-form">
 
-            <label for="password">Password</label>
-            <input type="password" id="password"
-                   placeholder="Create password" required>
+                <label for="username">Username</label>
+                <input type="text" id="username"
+                    minlength="3" maxlength="50" required>
 
-            <button type="submit">Create Account</button>
+                <label for="email">Email</label>
+                <input type="email" id="email" required>
 
-        </form>
+                <label for="password">Password</label>
+                <input type="password" id="password"
+                    minlength="8" required>
 
-        <p>Already have an account?
-            <a href="./signin.html">Sign In</a>
-        </p>
+                <button type="submit">Sign Up</button>
 
-        <a href="./index.html">Back to Home</a>
+            </form>
 
-    </div>
+            <p id="message" role="status"></p>
+
+            <p>Already have an account?
+                <a href="signin.html">Sign In</a>
+            </p>
+
+        </div>
+    </main>
+
+    <script>
+        document.getElementById("signup-form")
+            .addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const username =
+                document.getElementById("username").value;
+
+            const email =
+                document.getElementById("email").value;
+
+            const password =
+                document.getElementById("password").value;
+
+            const message =
+                document.getElementById("message");
+
+            try {
+
+                const response = await fetch("/api/signup", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        username,
+                        email,
+                        password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error);
+                }
+
+                alert("Account created successfully!");
+
+                window.location.href = "signin.html";
+
+            } catch (error) {
+
+                message.textContent = error.message;
+                message.style.color = "red";
+
+            }
+        });
+    </script>
 
 </body>
 </html>
