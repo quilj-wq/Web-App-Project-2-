@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,45 +10,64 @@
 
     <header>
         <h1>QuizAI</h1>
-        <a href="./signin.html">Log Out</a>
+
+        <nav>
+            <a href="./dashboard.html">Dashboard</a>
+            <a href="./history.html">History</a>
+            <a href="./index.html">Log Out</a>
+        </nav>
     </header>
 
     <main class="dashboard">
 
         <h2>Welcome to QuizAI</h2>
-        <p>Generate your own AI-powered quiz.</p>
+
+        <p>Create personalized AI-generated quizzes and test your knowledge.</p>
 
         <div class="card">
 
-            <label>Quiz Topic</label>
-            <input type="text" placeholder="Enter a topic">
+            <h2>Generate a Quiz</h2>
 
-            <label>Difficulty</label>
-            <select>
-                <option>Easy</option>
-                <option>Medium</option>
-                <option>Hard</option>
+            <label for="topic">Quiz Topic</label>
+
+            <input
+                type="text"
+                id="topic"
+                placeholder="Enter a topic"
+                maxlength="200"
+            >
+
+            <label for="difficulty">Difficulty</label>
+
+            <select id="difficulty">
+                <option value="Easy">Easy</option>
+                <option value="Medium">Medium</option>
+                <option value="Hard">Hard</option>
             </select>
 
-            <label>Number of Questions</label>
-            <select>
-                <option>5</option>
-                <option>10</option>
-                <option>15</option>
+            <label for="question-count">
+                Number of Questions
+            </label>
+
+            <select id="question-count">
+                <option value="5">5 Questions</option>
+                <option value="10">10 Questions</option>
+                <option value="15">15 Questions</option>
+                <option value="20">20 Questions</option>
             </select>
 
-            <button type="button">Generate Quiz</button>
-
-        </div>
-
-        <div class="card">
-
-            <h2>Your Quiz</h2>
-            <p>Your generated questions will appear here.</p>
+            <button
+                type="button"
+                id="generate-button"
+                onclick="generateQuiz()">
+                Generate Quiz
+            </button>
 
         </div>
 
     </main>
+
+    <script src="script.js"></script>
 
 </body>
 </html>

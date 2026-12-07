@@ -1,41 +1,125 @@
 
 // =========================
-// Sample Quiz Questions
+// Generate AI Quiz
 // =========================
 
-const questions = [
-    {
-        question: "What is the largest planet in our solar system?",
-        options: ["Earth", "Jupiter", "Mars", "Venus"],
-        answer: "Jupiter",
-        explanation: "Jupiter is the largest planet in our solar system because it has the greatest mass and diameter."
-    },
-    {
-        question: "What is the capital of France?",
-        options: ["London", "Rome", "Paris", "Berlin"],
-        answer: "Paris",
-        explanation: "Paris is the capital city of France and the location of its national government."
-    }
-];
-
-// =========================
-// Generate Quiz
-// =========================
-
-function generateQuiz() {
+async function generateQuiz() {
 
     const topic = document.getElementById("topic").value.trim();
     const difficulty = document.getElementById("difficulty").value;
+    const count = Number(document.getElementById("question-count").value);
+
+    const button = document.getElementById("generate-button");
 
     if (topic === "") {
         alert("Please enter a quiz topic.");
         return;
     }
 
-    localStorage.setItem("topic", topic);
-    localStorage.setItem("difficulty", difficulty);
+    button.disabled = true;
+    button.textContent = "Generating Quiz...";
 
-    window.location.href = "quiz.html";
+    try {
+
+        // Send quiz settings to the backend
+        const response = await fetch("/api/generate-quiz", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                topic: topic,
+                difficulty: difficulty,
+                count: count
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Quiz generation failed.");
+        }
+
+        // Save generated questions
+        localStorage.setItem(
+            "questions",
+            JSON.stringify(data.questions)
+        );
+
+        localStorage.setItem("topic", data.topic);
+        localStorage.setItem("difficulty", data.difficulty);
+
+        // Open quiz page
+        window.location.href = "quiz.html";
+
+    } catch (error) {
+
+        alert(error.message);
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Generate Quiz";
+
+    }
+}
+
+// =========================
+// Display AI Questions
+// =========================
+
+function displayQuiz() {
+
+    const questions = JSON.parse(
+        localStorage.getItem("questions") || "[]"
+    );
+
+    const container = document.getElementById("quiz-questions");
+
+    container.innerHTML = "";
+
+    if (questions.length === 0) {
+        alert("Please generate a quiz first.");
+        window.location.href = "dashboard.html";
+        return;
+    }
+
+    questions.forEach((question, index) => {
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const heading = document.createElement("h3");
+        heading.textContent = `Question ${index + 1}`;
+
+        const questionText = document.createElement("p");
+        questionText.textContent = question.question;
+
+        card.append(heading, questionText);
+
+        question.options.forEach(option => {
+
+            const label = document.createElement("label");
+            label.className = "answer-option";
+
+            const input = document.createElement("input");
+            input.type = "radio";
+            input.name = `q${index + 1}`;
+            input.value = option;
+            input.required = true;
+
+            const span = document.createElement("span");
+            span.textContent = option;
+
+            label.append(input, span);
+
+            card.appendChild(label);
+
+        });
+
+        container.appendChild(card);
+
+    });
 }
 
 // =========================
@@ -45,6 +129,15 @@ function generateQuiz() {
 function submitQuiz(event) {
 
     event.preventDefault();
+
+    const questions = JSON.parse(
+        localStorage.getItem("questions") || "[]"
+    );
+
+    if (questions.length === 0) {
+        alert("Please generate a quiz first.");
+        return;
+    }
 
     let score = 0;
     let answers = [];
@@ -62,23 +155,21 @@ function submitQuiz(event) {
         if (userAnswer === question.answer) {
             score++;
         }
+
     });
 
-    // Make sure all questions are answered
     if (answers.includes("")) {
         alert("Please answer every question.");
         return;
     }
 
-    // Calculate final percentage
     const percentage = Math.round(
         (score / questions.length) * 100
     );
 
-    // Store quiz information
     const result = {
-        topic: localStorage.getItem("topic") || "General Knowledge",
-        difficulty: localStorage.getItem("difficulty") || "Easy",
+        topic: localStorage.getItem("topic"),
+        difficulty: localStorage.getItem("difficulty"),
         score: score,
         total: questions.length,
         percentage: percentage,
@@ -87,27 +178,23 @@ function submitQuiz(event) {
         date: new Date().toLocaleDateString()
     };
 
-    // Save the latest quiz result
     localStorage.setItem(
         "quizResult",
         JSON.stringify(result)
     );
 
-    // Retrieve previous quiz history
-    let history = JSON.parse(
+    // Save quiz history
+    const history = JSON.parse(
         localStorage.getItem("quizHistory") || "[]"
     );
 
-    // Add newest quiz to the beginning
     history.unshift(result);
 
-    // Save updated history
     localStorage.setItem(
         "quizHistory",
         JSON.stringify(history)
     );
 
-    // Redirect to results page
     window.location.href = "results.html";
 }
 
@@ -125,15 +212,12 @@ function displayResults() {
         return;
     }
 
-    // Display final percentage
     document.getElementById("score").textContent =
         result.percentage + "%";
 
-    // Display number of correct answers
     document.getElementById("score-text").textContent =
         `You answered ${result.score} out of ${result.total} questions correctly.`;
 
-    // Performance feedback
     const feedback = document.getElementById("feedback");
 
     if (feedback) {
@@ -150,52 +234,43 @@ function displayResults() {
 
     }
 
-    // Answer review section
     const review = document.getElementById("answer-review");
 
     review.innerHTML = "";
 
-    const completedQuestions = result.questions || questions;
+    const completedQuestions = result.questions || [];
 
     completedQuestions.forEach((question, index) => {
 
         const userAnswer = result.answers[index];
         const isCorrect = userAnswer === question.answer;
 
-        // Create question card
         const card = document.createElement("div");
         card.className = "card";
 
-        // Question number
         const heading = document.createElement("h3");
         heading.textContent = `Question ${index + 1}`;
 
-        // Question text
         const questionText = document.createElement("p");
         questionText.textContent = question.question;
 
-        // Correct or incorrect status
         const status = document.createElement("p");
         status.className = isCorrect ? "correct" : "incorrect";
         status.textContent = isCorrect ? "Correct!" : "Incorrect";
 
-        // User's selected answer
         const selectedAnswer = document.createElement("p");
         selectedAnswer.textContent = `Your answer: ${userAnswer}`;
 
-        // Correct answer
         const correctAnswer = document.createElement("p");
         correctAnswer.className = "correct";
         correctAnswer.textContent =
             `Correct answer: ${question.answer}`;
 
-        // Answer explanation
         const explanation = document.createElement("p");
         explanation.className = "explanation";
         explanation.textContent =
             `Explanation: ${question.explanation}`;
 
-        // Add everything to the card
         card.append(
             heading,
             questionText,
@@ -206,11 +281,12 @@ function displayResults() {
         );
 
         review.appendChild(card);
+
     });
 }
 
 // =========================
-// Quiz History Tracking
+// Display Quiz History
 // =========================
 
 function displayHistory() {
@@ -226,7 +302,6 @@ function displayHistory() {
     let totalScore = 0;
     let bestScore = 0;
 
-    // Display each completed quiz
     history.forEach(result => {
 
         const row = table.insertRow();
@@ -241,26 +316,22 @@ function displayHistory() {
         if (result.percentage > bestScore) {
             bestScore = result.percentage;
         }
+
     });
 
-    // Calculate average score
     const average = history.length > 0
         ? Math.round(totalScore / history.length)
         : 0;
 
-    // Display completed quiz count
     document.getElementById("completed").textContent =
         history.length;
 
-    // Display average score
     document.getElementById("average").textContent =
         average + "%";
 
-    // Display best score
     document.getElementById("best").textContent =
         bestScore + "%";
 
-    // Empty history message
     if (history.length === 0) {
 
         const row = table.insertRow();
@@ -268,6 +339,7 @@ function displayHistory() {
 
         cell.colSpan = 4;
         cell.textContent = "No quizzes completed yet.";
+
     }
 }
 
@@ -277,24 +349,25 @@ function displayHistory() {
 
 function clearHistory() {
 
-    const confirmed = confirm(
-        "Are you sure you want to delete your quiz history?"
-    );
-
-    if (confirmed) {
+    if (confirm("Are you sure you want to delete your quiz history?")) {
 
         localStorage.removeItem("quizHistory");
         localStorage.removeItem("quizResult");
 
         displayHistory();
+
     }
 }
 
 // =========================
-// Automatically Load Page Data
+// Automatically Load Pages
 // =========================
 
 document.addEventListener("DOMContentLoaded", function () {
+
+    if (document.getElementById("quiz-questions")) {
+        displayQuiz();
+    }
 
     if (document.getElementById("answer-review")) {
         displayResults();

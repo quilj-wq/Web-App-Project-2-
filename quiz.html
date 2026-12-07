@@ -22,67 +22,18 @@
     <main class="dashboard">
 
         <h2>Take Your Quiz</h2>
+
         <p>Select the correct answer for each question.</p>
 
         <form onsubmit="submitQuiz(event)">
 
-            <!-- Question 1 -->
-            <div class="card">
+            <!-- Gemini-generated questions appear here -->
 
-                <h3>Question 1</h3>
-                <p>What is the largest planet in our solar system?</p>
+            <div id="quiz-questions"></div>
 
-                <label class="answer-option">
-                    <input type="radio" name="q1" value="Earth" required>
-                    <span>Earth</span>
-                </label>
-
-                <label class="answer-option">
-                    <input type="radio" name="q1" value="Jupiter">
-                    <span>Jupiter</span>
-                </label>
-
-                <label class="answer-option">
-                    <input type="radio" name="q1" value="Mars">
-                    <span>Mars</span>
-                </label>
-
-                <label class="answer-option">
-                    <input type="radio" name="q1" value="Venus">
-                    <span>Venus</span>
-                </label>
-
-            </div>
-
-            <!-- Question 2 -->
-            <div class="card">
-
-                <h3>Question 2</h3>
-                <p>What is the capital of France?</p>
-
-                <label class="answer-option">
-                    <input type="radio" name="q2" value="London" required>
-                    <span>London</span>
-                </label>
-
-                <label class="answer-option">
-                    <input type="radio" name="q2" value="Rome">
-                    <span>Rome</span>
-                </label>
-
-                <label class="answer-option">
-                    <input type="radio" name="q2" value="Paris">
-                    <span>Paris</span>
-                </label>
-
-                <label class="answer-option">
-                    <input type="radio" name="q2" value="Berlin">
-                    <span>Berlin</span>
-                </label>
-
-            </div>
-
-            <button type="submit">Submit Quiz</button>
+            <button type="submit">
+                Submit Quiz
+            </button>
 
         </form>
 
